@@ -168,12 +168,14 @@ function SkillRow({ skill }: { skill: Skill }) {
 
 export default function SkillsManager({ categories }: Props) {
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryNameEn, setNewCategoryNameEn] = useState("");
 
   async function handleAddCategory(e: React.FormEvent) {
     e.preventDefault();
     if (!newCategoryName.trim()) return;
-    await createSkillCategory(newCategoryName.trim());
+    await createSkillCategory(newCategoryName.trim(), newCategoryNameEn.trim() || undefined);
     setNewCategoryName("");
+    setNewCategoryNameEn("");
   }
 
   return (
@@ -183,9 +185,15 @@ export default function SkillsManager({ categories }: Props) {
         <input
           value={newCategoryName}
           onChange={(e) => setNewCategoryName(e.target.value)}
-          placeholder="新しいカテゴリ名"
+          placeholder="カテゴリ名（日本語）"
           className="flex-1 border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
           required
+        />
+        <input
+          value={newCategoryNameEn}
+          onChange={(e) => setNewCategoryNameEn(e.target.value)}
+          placeholder="Category name (EN)"
+          className="flex-1 border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
         />
         <button
           type="submit"

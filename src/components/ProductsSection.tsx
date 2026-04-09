@@ -1,13 +1,13 @@
-// プロダクト一覧セクション
-// Notion風カードグリッドで表示。サムネなしの場合はプレースホルダーを表示
 import type { Product } from "@prisma/client";
 import { GitFork, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
+import { pick } from "@/lib/locale-utils";
 
 type Props = {
   products: Product[];
   dict: Dictionary;
+  lang: string;
 };
 
 function TechTag({ name }: { name: string }) {
@@ -18,7 +18,15 @@ function TechTag({ name }: { name: string }) {
   );
 }
 
-function ProductCard({ product, dict }: { product: Product; dict: Dictionary }) {
+function ProductCard({
+  product,
+  dict,
+  lang,
+}: {
+  product: Product;
+  dict: Dictionary;
+  lang: string;
+}) {
   const techStack: string[] = JSON.parse(product.techStack);
 
   return (
@@ -32,7 +40,6 @@ function ProductCard({ product, dict }: { product: Product; dict: Dictionary }) 
             className="object-cover"
           />
         ) : (
-          // サムネなしの場合はタイトルイニシャルをプレースホルダーとして表示
           <span className="text-3xl font-bold text-[var(--border)]">
             {product.title.charAt(0).toUpperCase()}
           </span>
@@ -40,9 +47,11 @@ function ProductCard({ product, dict }: { product: Product; dict: Dictionary }) 
       </div>
 
       <div className="flex flex-col gap-3 p-5 flex-1">
-        <h3 className="font-semibold text-[var(--foreground)]">{product.title}</h3>
+        <h3 className="font-semibold text-[var(--foreground)]">
+          {pick(product.title, product.titleEn, lang)}
+        </h3>
         <p className="text-sm text-[var(--muted)] leading-relaxed flex-1">
-          {product.description}
+          {pick(product.description, product.descriptionEn, lang)}
         </p>
 
         {techStack.length > 0 && (
@@ -84,7 +93,7 @@ function ProductCard({ product, dict }: { product: Product; dict: Dictionary }) 
   );
 }
 
-export default function ProductsSection({ products, dict }: Props) {
+export default function ProductsSection({ products, dict, lang }: Props) {
   if (products.length === 0) return null;
 
   return (
@@ -95,7 +104,7 @@ export default function ProductsSection({ products, dict }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {products.map((p) => (
-          <ProductCard key={p.id} product={p} dict={dict} />
+          <ProductCard key={p.id} product={p} dict={dict} lang={lang} />
         ))}
       </div>
     </section>

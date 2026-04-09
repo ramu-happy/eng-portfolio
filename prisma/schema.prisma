@@ -7,17 +7,20 @@ datasource db {
 }
 
 model Profile {
-  id       Int    @id @default(autoincrement())
-  nickname String
-  title    String
-  summary  String
-  selfPr   String
-  yearsExp Int
+  id         Int     @id @default(autoincrement())
+  nickname   String
+  title      String
+  summary    String
+  summaryEn  String? // 英語版（未入力時は summary にフォールバック）
+  selfPr     String
+  selfPrEn   String? // 英語版（未入力時は selfPr にフォールバック）
+  yearsExp   Int
 }
 
 model SkillCategory {
   id     Int     @id @default(autoincrement())
   name   String
+  nameEn String? // 英語版カテゴリ名
   order  Int     @default(0)
   skills Skill[]
 }
@@ -38,13 +41,14 @@ model Certification {
 }
 
 model WorkExperience {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   startDate   String
   endDate     String?
   role        String
+  roleEn      String?   // 英語版役割名
   teamSize    Int?
   methodology String?
-  order       Int      @default(0)
+  order       Int       @default(0)
   projects    Project[]
 }
 
@@ -53,20 +57,29 @@ model Project {
   workExperienceId Int
   workExperience   WorkExperience @relation(fields: [workExperienceId], references: [id])
   title            String
+  titleEn          String?        // 英語版
   description      String
+  descriptionEn    String?        // 英語版
   techStack        String
   tasks            String
+  tasksEn          String?        // 英語版（JSON配列）
   challenges       String
+  challengesEn     String?        // 英語版（JSON配列）
   approaches       String
+  approachesEn     String?        // 英語版（JSON配列）
   decisions        String
+  decisionsEn      String?        // 英語版（JSON配列）
   achievements     String
+  achievementsEn   String?        // 英語版（JSON配列）
   order            Int            @default(0)
 }
 
 model Product {
   id            Int     @id @default(autoincrement())
   title         String
+  titleEn       String? // 英語版
   description   String
+  descriptionEn String? // 英語版
   techStack     String  // JSON配列（SQLiteは配列型非対応のため文字列で保持）
   githubUrl     String?
   demoUrl       String?

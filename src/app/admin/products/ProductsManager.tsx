@@ -13,7 +13,9 @@ type Props = {
 // 新規プロダクト追加フォーム
 function AddProductForm() {
   const [title, setTitle] = useState("");
+  const [titleEn, setTitleEn] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionEn, setDescriptionEn] = useState("");
   const [techStack, setTechStack] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
@@ -35,7 +37,9 @@ function AddProductForm() {
 
     const formData = new FormData();
     formData.append("title", title);
+    formData.append("titleEn", titleEn);
     formData.append("description", description);
+    formData.append("descriptionEn", descriptionEn);
     formData.append("techStack", techStack);
     formData.append("githubUrl", githubUrl);
     formData.append("demoUrl", demoUrl);
@@ -47,7 +51,9 @@ function AddProductForm() {
 
     // フォームリセット
     setTitle("");
+    setTitleEn("");
     setDescription("");
+    setDescriptionEn("");
     setTechStack("");
     setGithubUrl("");
     setDemoUrl("");
@@ -63,21 +69,14 @@ function AddProductForm() {
     <form onSubmit={handleSubmit} className="border border-[var(--border)] rounded-xl p-5 space-y-3">
       <h3 className="text-sm font-semibold text-[var(--foreground)] mb-4">新しいプロダクトを追加</h3>
 
-      <input
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="タイトル *"
-        className={inputClass}
-        required
-      />
-      <textarea
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="説明文 *"
-        rows={3}
-        className={`${inputClass} resize-none`}
-        required
-      />
+      <div className="grid grid-cols-2 gap-3">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="タイトル *" className={inputClass} required />
+        <input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} placeholder="Title (English)" className={inputClass} />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="説明文 *" rows={3} className={`${inputClass} resize-none`} required />
+        <textarea value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} placeholder="Description (English)" rows={3} className={`${inputClass} resize-none`} />
+      </div>
       <input
         value={techStack}
         onChange={(e) => setTechStack(e.target.value)}

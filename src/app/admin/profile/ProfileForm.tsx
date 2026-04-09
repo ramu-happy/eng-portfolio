@@ -1,7 +1,5 @@
 "use client";
 
-// プロフィール編集フォーム
-// "use client"が必要な理由：フォームのstateとsubmitハンドラが必要なため
 import { useState } from "react";
 import { updateProfile } from "@/lib/actions";
 import type { Profile } from "@prisma/client";
@@ -25,12 +23,13 @@ export default function ProfileForm({ profile }: Props) {
       title: form.get("title") as string,
       yearsExp: Number(form.get("yearsExp")),
       summary: form.get("summary") as string,
+      summaryEn: (form.get("summaryEn") as string) || undefined,
       selfPr: form.get("selfPr") as string,
+      selfPrEn: (form.get("selfPrEn") as string) || undefined,
     });
 
     setPending(false);
     setSaved(true);
-    // 3秒後に保存完了メッセージを消す
     setTimeout(() => setSaved(false), 3000);
   }
 
@@ -39,8 +38,18 @@ export default function ProfileForm({ profile }: Props) {
       <Field label="ニックネーム" name="nickname" defaultValue={profile?.nickname} required />
       <Field label="タイトル" name="title" defaultValue={profile?.title} required />
       <Field label="経験年数" name="yearsExp" type="number" defaultValue={profile?.yearsExp?.toString()} required />
-      <Field label="サマリー" name="summary" textarea defaultValue={profile?.summary} required rows={6} />
-      <Field label="自己PR" name="selfPr" textarea defaultValue={profile?.selfPr} required rows={4} />
+
+      {/* サマリー：日本語・英語を並べて入力 */}
+      <div className="space-y-3">
+        <Field label="サマリー（日本語）" name="summary" textarea defaultValue={profile?.summary} required rows={6} />
+        <Field label="Summary (English)" name="summaryEn" textarea defaultValue={profile?.summaryEn ?? ""} rows={6} placeholder="Optional English version" />
+      </div>
+
+      {/* 自己PR */}
+      <div className="space-y-3">
+        <Field label="自己PR（日本語）" name="selfPr" textarea defaultValue={profile?.selfPr} required rows={4} />
+        <Field label="Self PR (English)" name="selfPrEn" textarea defaultValue={profile?.selfPrEn ?? ""} rows={4} placeholder="Optional English version" />
+      </div>
 
       <div className="flex items-center gap-4">
         <button
@@ -50,15 +59,12 @@ export default function ProfileForm({ profile }: Props) {
         >
           {pending ? "保存中..." : "保存する"}
         </button>
-        {saved && (
-          <span className="text-sm text-green-600">✓ 保存しました</span>
-        )}
+        {saved && <span className="text-sm text-green-600">✓ 保存しました</span>}
       </div>
     </form>
   );
 }
 
-// テキスト入力・テキストエリアの共通フィールドコンポーネント
 function Field({
   label,
   name,
@@ -67,6 +73,7 @@ function Field({
   required,
   textarea,
   rows,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -75,6 +82,7 @@ function Field({
   required?: boolean;
   textarea?: boolean;
   rows?: number;
+  placeholder?: string;
 }) {
   const inputClass =
     "w-full border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent";
@@ -90,6 +98,7 @@ function Field({
           defaultValue={defaultValue}
           required={required}
           rows={rows ?? 4}
+          placeholder={placeholder}
           className={inputClass}
         />
       ) : (
@@ -98,6 +107,7 @@ function Field({
           name={name}
           defaultValue={defaultValue}
           required={required}
+          placeholder={placeholder}
           className={inputClass}
         />
       )}

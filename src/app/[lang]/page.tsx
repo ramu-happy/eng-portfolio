@@ -50,17 +50,17 @@ export default async function Page({
 
   return (
     <main>
-      <Hero profile={profile} dict={dict} />
+      <Hero profile={profile} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
-      <SkillsSection categories={categories} dict={dict} />
+      <SkillsSection categories={categories} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
-      <ExperienceSection experiences={experiences} dict={dict} />
+      <ExperienceSection experiences={experiences} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
       <CertificationsSection certifications={certifications} dict={dict} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
-      <SelfPRSection profile={profile} dict={dict} />
+      <SelfPRSection profile={profile} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
-      <ProductsSection products={products} dict={dict} />
+      <ProductsSection products={products} dict={dict} lang={lang} />
     </main>
   );
 }

@@ -1,13 +1,13 @@
-// スキルセクション
-// レベルを1〜5のドットで表現（一目でわかる可視化）
 import type { Skill, SkillCategory } from "@prisma/client";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
+import { pick } from "@/lib/locale-utils";
 
 type CategoryWithSkills = SkillCategory & { skills: Skill[] };
 
 type Props = {
   categories: CategoryWithSkills[];
   dict: Dictionary;
+  lang: string;
 };
 
 function SkillLevel({ level }: { level: number }) {
@@ -25,7 +25,7 @@ function SkillLevel({ level }: { level: number }) {
   );
 }
 
-export default function SkillsSection({ categories, dict }: Props) {
+export default function SkillsSection({ categories, dict, lang }: Props) {
   return (
     <section id="skills" className="py-16 px-6 max-w-3xl mx-auto">
       <h2 className="text-2xl font-bold mb-10 text-[var(--foreground)]">
@@ -36,7 +36,7 @@ export default function SkillsSection({ categories, dict }: Props) {
         {categories.map((cat) => (
           <div key={cat.id}>
             <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)] mb-4">
-              {cat.name}
+              {pick(cat.name, cat.nameEn, lang)}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

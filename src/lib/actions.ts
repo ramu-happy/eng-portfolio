@@ -67,7 +67,9 @@ export async function updateProfile(data: {
   title: string;
   yearsExp: number;
   summary: string;
+  summaryEn?: string;
   selfPr: string;
+  selfPrEn?: string;
 }) {
   const profile = await prisma.profile.findFirst();
   if (profile) {
@@ -84,9 +86,9 @@ export async function updateProfile(data: {
 // スキル
 // ──────────────────────────────────────────
 
-export async function createSkillCategory(name: string) {
+export async function createSkillCategory(name: string, nameEn?: string) {
   const count = await prisma.skillCategory.count();
-  await prisma.skillCategory.create({ data: { name, order: count } });
+  await prisma.skillCategory.create({ data: { name, nameEn: nameEn || null, order: count } });
   revalidatePath("/");
   revalidatePath("/admin/skills");
 }
@@ -147,6 +149,7 @@ export async function createWorkExperience(data: {
   startDate: string;
   endDate?: string;
   role: string;
+  roleEn?: string;
   teamSize?: number;
   methodology?: string;
 }) {
@@ -167,13 +170,20 @@ export async function deleteWorkExperience(id: number) {
 export async function createProject(data: {
   workExperienceId: number;
   title: string;
+  titleEn?: string;
   description: string;
+  descriptionEn?: string;
   techStack: string[];
   tasks: string[];
+  tasksEn?: string[];
   challenges: string[];
+  challengesEn?: string[];
   approaches: string[];
+  approachesEn?: string[];
   decisions: string[];
+  decisionsEn?: string[];
   achievements: string[];
+  achievementsEn?: string[];
 }) {
   const count = await prisma.project.count({
     where: { workExperienceId: data.workExperienceId },
@@ -184,10 +194,15 @@ export async function createProject(data: {
       // 配列はJSON文字列としてSQLiteに保存（Prismaでは配列型が非対応）
       techStack: JSON.stringify(data.techStack),
       tasks: JSON.stringify(data.tasks),
+      tasksEn: data.tasksEn?.length ? JSON.stringify(data.tasksEn) : null,
       challenges: JSON.stringify(data.challenges),
+      challengesEn: data.challengesEn?.length ? JSON.stringify(data.challengesEn) : null,
       approaches: JSON.stringify(data.approaches),
+      approachesEn: data.approachesEn?.length ? JSON.stringify(data.approachesEn) : null,
       decisions: JSON.stringify(data.decisions),
+      decisionsEn: data.decisionsEn?.length ? JSON.stringify(data.decisionsEn) : null,
       achievements: JSON.stringify(data.achievements),
+      achievementsEn: data.achievementsEn?.length ? JSON.stringify(data.achievementsEn) : null,
       order: count,
     },
   });
@@ -218,7 +233,9 @@ async function saveThumbnail(file: File): Promise<string> {
 
 export async function createProduct(formData: FormData) {
   const title = (formData.get("title") as string).trim();
+  const titleEn = (formData.get("titleEn") as string)?.trim() || null;
   const description = (formData.get("description") as string).trim();
+  const descriptionEn = (formData.get("descriptionEn") as string)?.trim() || null;
   const techStack = (formData.get("techStack") as string).trim();
   const githubUrl = (formData.get("githubUrl") as string).trim() || null;
   const demoUrl = (formData.get("demoUrl") as string).trim() || null;
@@ -233,7 +250,9 @@ export async function createProduct(formData: FormData) {
   await prisma.product.create({
     data: {
       title,
+      titleEn,
       description,
+      descriptionEn,
       // techStack は表示時にカンマ区切りで分割するためJSON配列で保存
       techStack: JSON.stringify(
         techStack.split(",").map((s) => s.trim()).filter(Boolean)

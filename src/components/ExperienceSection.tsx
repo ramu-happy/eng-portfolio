@@ -1,37 +1,36 @@
-// 職務経歴セクション
-// タイムライン形式で時系列に表示
-// プロジェクト詳細はアコーディオンで展開（ページが長くなりすぎないよう）
 "use client";
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Project, WorkExperience } from "@prisma/client";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
+import { pick, pickArr } from "@/lib/locale-utils";
 
 type ExperienceWithProjects = WorkExperience & { projects: Project[] };
 
 type Props = {
   experiences: ExperienceWithProjects[];
   dict: Dictionary;
+  lang: string;
 };
 
-function parseJsonArray(json: string): string[] {
-  try {
-    return JSON.parse(json) as string[];
-  } catch {
-    return [];
-  }
-}
-
-function ProjectCard({ project, dict }: { project: Project; dict: Dictionary }) {
+function ProjectCard({
+  project,
+  dict,
+  lang,
+}: {
+  project: Project;
+  dict: Dictionary;
+  lang: string;
+}) {
   const [open, setOpen] = useState(false);
 
-  const techStack = parseJsonArray(project.techStack);
-  const achievements = parseJsonArray(project.achievements);
-  const tasks = parseJsonArray(project.tasks);
-  const challenges = parseJsonArray(project.challenges);
-  const approaches = parseJsonArray(project.approaches);
-  const decisions = parseJsonArray(project.decisions);
+  const techStack = pickArr(project.techStack, null, lang); // techStackは翻訳不要
+  const achievements = pickArr(project.achievements, project.achievementsEn, lang);
+  const tasks = pickArr(project.tasks, project.tasksEn, lang);
+  const challenges = pickArr(project.challenges, project.challengesEn, lang);
+  const approaches = pickArr(project.approaches, project.approachesEn, lang);
+  const decisions = pickArr(project.decisions, project.decisionsEn, lang);
 
   return (
     <div className="border border-[var(--border)] rounded-lg overflow-hidden">
@@ -41,9 +40,11 @@ function ProjectCard({ project, dict }: { project: Project; dict: Dictionary }) 
       >
         <div className="flex-1">
           <h4 className="font-semibold text-[var(--foreground)] mb-2">
-            {project.title}
+            {pick(project.title, project.titleEn, lang)}
           </h4>
-          <p className="text-sm text-[var(--muted)]">{project.description}</p>
+          <p className="text-sm text-[var(--muted)]">
+            {pick(project.description, project.descriptionEn, lang)}
+          </p>
           <div className="flex flex-wrap gap-1.5 mt-3">
             {techStack.map((tech) => (
               <span
@@ -64,7 +65,6 @@ function ProjectCard({ project, dict }: { project: Project; dict: Dictionary }) 
 
       {open && (
         <div className="px-4 pb-4 space-y-4 border-t border-[var(--border)]">
-          {/* 成果（最も重要なので最初に表示） */}
           <DetailBlock title={dict.experience.achievements} items={achievements} highlight />
           <DetailBlock title={dict.experience.tasks} items={tasks} />
           <DetailBlock title={dict.experience.challenges} items={challenges} />
@@ -110,7 +110,7 @@ function DetailBlock({
   );
 }
 
-export default function ExperienceSection({ experiences, dict }: Props) {
+export default function ExperienceSection({ experiences, dict, lang }: Props) {
   return (
     <section id="experience" className="py-16 px-6 max-w-3xl mx-auto">
       <h2 className="text-2xl font-bold mb-10 text-[var(--foreground)]">
@@ -129,7 +129,7 @@ export default function ExperienceSection({ experiences, dict }: Props) {
               </p>
               <div className="flex flex-wrap items-center gap-2 mt-1">
                 <span className="text-sm font-semibold text-[var(--foreground)]">
-                  {exp.role}
+                  {pick(exp.role, exp.roleEn, lang)}
                 </span>
                 {exp.teamSize && (
                   <span className="text-xs text-[var(--muted)]">
@@ -146,7 +146,7 @@ export default function ExperienceSection({ experiences, dict }: Props) {
 
             <div className="space-y-3">
               {exp.projects.map((project) => (
-                <ProjectCard key={project.id} project={project} dict={dict} />
+                <ProjectCard key={project.id} project={project} dict={dict} lang={lang} />
               ))}
             </div>
           </div>

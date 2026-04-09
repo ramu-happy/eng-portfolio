@@ -1,14 +1,14 @@
-// ポートフォリオの第一印象を決めるヒーローセクション
-// Notion風：余白重視・文字中心・シンプルな構成
 import type { Profile } from "@prisma/client";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
+import { pick } from "@/lib/locale-utils";
 
 type Props = {
   profile: Profile;
   dict: Dictionary;
+  lang: string;
 };
 
-export default function Hero({ profile, dict }: Props) {
+export default function Hero({ profile, dict, lang }: Props) {
   return (
     <section className="pt-24 pb-16 px-6 max-w-3xl mx-auto">
       <p className="text-sm font-mono text-[var(--muted)] mb-3 tracking-widest uppercase">
@@ -27,9 +27,11 @@ export default function Hero({ profile, dict }: Props) {
       </div>
 
       <div className="text-[var(--foreground)] text-base space-y-3">
-        {profile.summary.split("\n\n").map((para, i) => (
-          <p key={i}>{para}</p>
-        ))}
+        {pick(profile.summary, profile.summaryEn, lang)
+          .split("\n\n")
+          .map((para, i) => (
+            <p key={i}>{para}</p>
+          ))}
       </div>
     </section>
   );
