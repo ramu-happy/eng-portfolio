@@ -156,7 +156,8 @@ ADMIN_SESSION_SECRET=random-long-string
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-`DATABASE_URL` が未設定でも、`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` / `POSTGRES_URL` を自動参照します。
+`DATABASE_URL` が未設定でも、`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` / `POSTGRES_URL` を自動参照します。  
+なお、ビルド時の `db push` は `POSTGRES_URL_NON_POOLING` を優先して使用します（Supabase pooler 詰まり回避）。
 
 #### 本番DBにスキーマを反映
 

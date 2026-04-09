@@ -14,6 +14,12 @@ const databaseUrl =
   process.env.POSTGRES_URL_NON_POOLING ??
   process.env.POSTGRES_URL ??
   "";
+const schemaSyncUrl =
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_PRISMA_URL ??
+  process.env.POSTGRES_URL ??
+  "";
 const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
 const provider =
   providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
@@ -23,19 +29,27 @@ if (provider !== "postgresql") {
   process.exit(0);
 }
 
-if (!databaseUrl) {
+if (!schemaSyncUrl) {
   console.error(
-    "[prisma] DB URL is required for PostgreSQL db sync (set DATABASE_URL or POSTGRES_PRISMA_URL in Vercel)",
+    "[prisma] DB URL is required for PostgreSQL db sync (set POSTGRES_URL_NON_POOLING or POSTGRES_PRISMA_URL in Vercel)",
   );
   process.exit(1);
 }
 
-console.log("[prisma] db push → Supabase / Postgres (schema.postgres.prisma)");
+console.log(
+  `[prisma] db push → Supabase / Postgres (schema.postgres.prisma, url: ${
+    process.env.POSTGRES_URL_NON_POOLING ? "POSTGRES_URL_NON_POOLING" : "fallback"
+  })`,
+);
 
 const result = spawnSync(
   "npx",
   ["prisma", "db", "push", "--schema", "prisma/schema.postgres.prisma"],
   {
+    env: {
+      ...process.env,
+      DATABASE_URL: schemaSyncUrl,
+    },
     stdio: "inherit",
     shell: process.platform === "win32",
   },
