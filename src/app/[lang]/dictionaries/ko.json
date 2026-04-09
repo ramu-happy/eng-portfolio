@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "skills": "기술",
+    "experience": "경력",
+    "certifications": "자격증",
+    "about": "소개",
+    "products": "프로젝트"
+  },
+  "hero": {
+    "yearsExp": "년 경력"
+  },
+  "sections": {
+    "skills": "기술",
+    "experience": "경력",
+    "certifications": "자격증",
+    "about": "소개",
+    "products": "프로젝트"
+  },
+  "experience": {
+    "present": "현재",
+    "people": "명",
+    "achievements": "성과",
+    "tasks": "담당업무",
+    "challenges": "과제",
+    "approaches": "접근법",
+    "decisions": "의사결정"
+  },
+  "product": {
+    "github": "GitHub",
+    "demo": "데모"
+  },
+  "footer": {
+    "builtWith": "Built with Next.js + Prisma"
+  }
+}

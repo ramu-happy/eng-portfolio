@@ -1,14 +1,15 @@
 // スキルセクション
 // レベルを1〜5のドットで表現（一目でわかる可視化）
 import type { Skill, SkillCategory } from "@prisma/client";
+import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 type CategoryWithSkills = SkillCategory & { skills: Skill[] };
 
 type Props = {
   categories: CategoryWithSkills[];
+  dict: Dictionary;
 };
 
-// スキルレベルをドットで表示するコンポーネント
 function SkillLevel({ level }: { level: number }) {
   return (
     <div className="flex gap-1 items-center">
@@ -24,22 +25,20 @@ function SkillLevel({ level }: { level: number }) {
   );
 }
 
-export default function SkillsSection({ categories }: Props) {
+export default function SkillsSection({ categories, dict }: Props) {
   return (
     <section id="skills" className="py-16 px-6 max-w-3xl mx-auto">
       <h2 className="text-2xl font-bold mb-10 text-[var(--foreground)]">
-        Skills
+        {dict.sections.skills}
       </h2>
 
       <div className="space-y-10">
         {categories.map((cat) => (
           <div key={cat.id}>
-            {/* カテゴリ名 */}
             <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)] mb-4">
               {cat.name}
             </h3>
 
-            {/* スキル一覧 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {cat.skills.map((skill) => (
                 <div

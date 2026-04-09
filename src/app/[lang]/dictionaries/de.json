@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "skills": "Fähigkeiten",
+    "experience": "Erfahrung",
+    "certifications": "Zertifikate",
+    "about": "Über mich",
+    "products": "Projekte"
+  },
+  "hero": {
+    "yearsExp": "Jahre Erfahrung"
+  },
+  "sections": {
+    "skills": "Fähigkeiten",
+    "experience": "Erfahrung",
+    "certifications": "Zertifikate",
+    "about": "Über mich",
+    "products": "Projekte"
+  },
+  "experience": {
+    "present": "Heute",
+    "people": "Personen",
+    "achievements": "Leistungen",
+    "tasks": "Aufgaben",
+    "challenges": "Herausforderungen",
+    "approaches": "Ansätze",
+    "decisions": "Entscheidungen"
+  },
+  "product": {
+    "github": "GitHub",
+    "demo": "Demo"
+  },
+  "footer": {
+    "builtWith": "Built with Next.js + Prisma"
+  }
+}

@@ -2,16 +2,18 @@
 // シンプルなリスト表示（Notion的なチェックリスト風）
 import { CheckCircle } from "lucide-react";
 import type { Certification } from "@prisma/client";
+import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 type Props = {
   certifications: Certification[];
+  dict: Dictionary;
 };
 
-export default function CertificationsSection({ certifications }: Props) {
+export default function CertificationsSection({ certifications, dict }: Props) {
   return (
     <section id="certifications" className="py-16 px-6 max-w-3xl mx-auto">
       <h2 className="text-2xl font-bold mb-10 text-[var(--foreground)]">
-        Certifications
+        {dict.sections.certifications}
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

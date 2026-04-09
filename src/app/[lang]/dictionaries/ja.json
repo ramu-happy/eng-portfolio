@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "skills": "スキル",
+    "experience": "職務経歴",
+    "certifications": "資格",
+    "about": "自己PR",
+    "products": "プロダクト"
+  },
+  "hero": {
+    "yearsExp": "年の経験"
+  },
+  "sections": {
+    "skills": "Skills",
+    "experience": "Experience",
+    "certifications": "Certifications",
+    "about": "About",
+    "products": "Products"
+  },
+  "experience": {
+    "present": "現在",
+    "people": "名",
+    "achievements": "成果",
+    "tasks": "担当業務",
+    "challenges": "課題",
+    "approaches": "取り組み",
+    "decisions": "意思決定"
+  },
+  "product": {
+    "github": "GitHub",
+    "demo": "デモ"
+  },
+  "footer": {
+    "builtWith": "Built with Next.js + Prisma"
+  }
+}

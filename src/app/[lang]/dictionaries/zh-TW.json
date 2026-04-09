@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "skills": "技能",
+    "experience": "工作經歷",
+    "certifications": "證書",
+    "about": "關於我",
+    "products": "專案"
+  },
+  "hero": {
+    "yearsExp": "年經驗"
+  },
+  "sections": {
+    "skills": "技能",
+    "experience": "工作經歷",
+    "certifications": "證書",
+    "about": "關於我",
+    "products": "專案"
+  },
+  "experience": {
+    "present": "至今",
+    "people": "人",
+    "achievements": "成果",
+    "tasks": "職責",
+    "challenges": "挑戰",
+    "approaches": "解決方案",
+    "decisions": "決策"
+  },
+  "product": {
+    "github": "GitHub",
+    "demo": "示範"
+  },
+  "footer": {
+    "builtWith": "Built with Next.js + Prisma"
+  }
+}

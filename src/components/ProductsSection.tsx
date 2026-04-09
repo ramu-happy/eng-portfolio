@@ -3,9 +3,11 @@
 import type { Product } from "@prisma/client";
 import { GitFork, ExternalLink } from "lucide-react";
 import Image from "next/image";
+import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 type Props = {
   products: Product[];
+  dict: Dictionary;
 };
 
 function TechTag({ name }: { name: string }) {
@@ -16,12 +18,11 @@ function TechTag({ name }: { name: string }) {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, dict }: { product: Product; dict: Dictionary }) {
   const techStack: string[] = JSON.parse(product.techStack);
 
   return (
     <div className="flex flex-col border border-[var(--border)] rounded-xl overflow-hidden hover:shadow-sm transition-shadow">
-      {/* サムネイル */}
       <div className="relative w-full aspect-video bg-[var(--surface)] flex items-center justify-center">
         {product.thumbnailPath ? (
           <Image
@@ -38,14 +39,12 @@ function ProductCard({ product }: { product: Product }) {
         )}
       </div>
 
-      {/* テキスト部分 */}
       <div className="flex flex-col gap-3 p-5 flex-1">
         <h3 className="font-semibold text-[var(--foreground)]">{product.title}</h3>
         <p className="text-sm text-[var(--muted)] leading-relaxed flex-1">
           {product.description}
         </p>
 
-        {/* 技術スタックタグ */}
         {techStack.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {techStack.map((t) => (
@@ -54,7 +53,6 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        {/* リンク */}
         {(product.githubUrl || product.demoUrl) && (
           <div className="flex gap-3 pt-1">
             {product.githubUrl && (
@@ -65,7 +63,7 @@ function ProductCard({ product }: { product: Product }) {
                 className="flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
               >
                 <GitFork size={13} />
-                GitHub
+                {dict.product.github}
               </a>
             )}
             {product.demoUrl && (
@@ -76,7 +74,7 @@ function ProductCard({ product }: { product: Product }) {
                 className="flex items-center gap-1.5 text-xs text-[var(--accent)] hover:opacity-80 transition-opacity"
               >
                 <ExternalLink size={13} />
-                Demo
+                {dict.product.demo}
               </a>
             )}
           </div>
@@ -86,16 +84,18 @@ function ProductCard({ product }: { product: Product }) {
   );
 }
 
-export default function ProductsSection({ products }: Props) {
+export default function ProductsSection({ products, dict }: Props) {
   if (products.length === 0) return null;
 
   return (
     <section id="products" className="py-16 px-6 max-w-3xl mx-auto">
-      <h2 className="text-2xl font-bold mb-10 text-[var(--foreground)]">Products</h2>
+      <h2 className="text-2xl font-bold mb-10 text-[var(--foreground)]">
+        {dict.sections.products}
+      </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {products.map((p) => (
-          <ProductCard key={p.id} product={p} />
+          <ProductCard key={p.id} product={p} dict={dict} />
         ))}
       </div>
     </section>
