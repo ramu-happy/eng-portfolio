@@ -9,23 +9,25 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPostgresPoolConfig(connectionString: string): PoolConfig {
-  const poolConfig: PoolConfig = {
-    connectionString,
-  };
-
-  if (
+  const needsSsl =
     connectionString.includes(".supabase.co") ||
     connectionString.includes(".supabase.com") ||
-    connectionString.includes("sslmode=require")
-  ) {
-    // Prisma 7 の pg アダプターでは URL だけだと SSL 設定が十分に伝播しないことがある。
-    // Vercel + Supabase の自動連携 URL をそのまま使えるよう、TLS を明示的に有効化する。
-    poolConfig.ssl = {
-      rejectUnauthorized: false,
-    };
+    connectionString.includes("sslmode=");
+
+  if (!needsSsl) {
+    return { connectionString };
   }
 
-  return poolConfig;
+  // sslmode=require を URL に残したまま ssl config も渡すと pg が競合して
+  // rejectUnauthorized: true（証明書検証あり）で動いてしまう。
+  // URL から sslmode を除去し ssl オプションで一元管理することで競合を防ぐ。
+  const url = new URL(connectionString);
+  url.searchParams.delete("sslmode");
+
+  return {
+    connectionString: url.toString(),
+    ssl: { rejectUnauthorized: false },
+  };
 }
 
 function createPrismaClient(): PrismaClient {
