@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/*
+ * Notion風デザインシステム
+ * - ホワイト基調・清潔感・余白重視
+ * - タイポグラフィ中心（装飾より文字の読みやすさ）
+ * - ライトモード固定（ポートフォリオは誰でも読めることを優先）
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #37352f; /* Notionのテキストカラー */
+  --muted: #787774;      /* サブテキスト */
+  --border: #e9e9e7;     /* 薄いボーダー */
+  --surface: #f7f7f5;    /* カード背景 */
+  --accent: #2f80ed;     /* アクセントカラー（青） */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP",
+    sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* スムーズスクロール */
+html {
+  scroll-behavior: smooth;
+}

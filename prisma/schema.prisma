@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Profile {
+  id       Int    @id @default(autoincrement())
+  nickname String
+  title    String
+  summary  String
+  selfPr   String
+  yearsExp Int
+}
+
+model SkillCategory {
+  id     Int     @id @default(autoincrement())
+  name   String
+  order  Int     @default(0)
+  skills Skill[]
+}
+
+model Skill {
+  id         Int           @id @default(autoincrement())
+  name       String
+  level      Int           @default(3)
+  categoryId Int
+  category   SkillCategory @relation(fields: [categoryId], references: [id])
+  order      Int           @default(0)
+}
+
+model Certification {
+  id    Int    @id @default(autoincrement())
+  name  String
+  order Int    @default(0)
+}
+
+model WorkExperience {
+  id          Int      @id @default(autoincrement())
+  startDate   String
+  endDate     String?
+  role        String
+  teamSize    Int?
+  methodology String?
+  order       Int      @default(0)
+  projects    Project[]
+}
+
+model Project {
+  id               Int            @id @default(autoincrement())
+  workExperienceId Int
+  workExperience   WorkExperience @relation(fields: [workExperienceId], references: [id])
+  title            String
+  description      String
+  techStack        String
+  tasks            String
+  challenges       String
+  approaches       String
+  decisions        String
+  achievements     String
+  order            Int            @default(0)
+}
+
+model Product {
+  id            Int     @id @default(autoincrement())
+  title         String
+  description   String
+  techStack     String  // JSON配列（SQLiteは配列型非対応のため文字列で保持）
+  githubUrl     String?
+  demoUrl       String?
+  thumbnailPath String? // /uploads/xxx.jpg 形式で保持
+  order         Int     @default(0)
+}
