@@ -1,5 +1,8 @@
 // ロケール別ポートフォリオページ
 // DBからデータを並列取得し、各セクションに辞書と一緒に渡す
+// force-dynamic: 静的生成ではなく毎リクエストでDBを参照する（管理画面の編集を即反映するため）
+export const dynamic = 'force-dynamic';
+
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { isValidLocale } from '@/lib/i18n';
