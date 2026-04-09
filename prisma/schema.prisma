@@ -35,9 +35,10 @@ model Skill {
 }
 
 model Certification {
-  id    Int    @id @default(autoincrement())
-  name  String
-  order Int    @default(0)
+  id          Int     @id @default(autoincrement())
+  name        String
+  acquiredAt  String? // 取得年月（例: "2023-04"）
+  order       Int     @default(0)
 }
 
 model WorkExperience {

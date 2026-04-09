@@ -23,7 +23,12 @@ export default function CertificationsSection({ certifications, dict }: Props) {
             className="flex items-center gap-3 p-3 rounded-lg border border-[var(--border)] bg-[var(--surface)]"
           >
             <CheckCircle size={16} className="text-[var(--accent)] shrink-0" />
-            <span className="text-sm text-[var(--foreground)]">{cert.name}</span>
+            <div>
+              <span className="text-sm text-[var(--foreground)]">{cert.name}</span>
+              {cert.acquiredAt && (
+                <p className="text-xs text-[var(--muted)] mt-0.5">{cert.acquiredAt}</p>
+              )}
+            </div>
           </div>
         ))}
       </div>

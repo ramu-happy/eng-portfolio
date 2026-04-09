@@ -40,6 +40,14 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
+            name="username"
+            type="text"
+            placeholder="ユーザー名"
+            autoComplete="username"
+            required
+            className="w-full border border-[var(--border)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
+          />
+          <input
             name="password"
             type="password"
             placeholder="パスワード"

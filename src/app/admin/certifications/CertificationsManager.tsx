@@ -11,14 +11,16 @@ type Props = {
 
 export default function CertificationsManager({ certifications }: Props) {
   const [newName, setNewName] = useState("");
+  const [newAcquiredAt, setNewAcquiredAt] = useState("");
   const [pending, setPending] = useState(false);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     if (!newName.trim()) return;
     setPending(true);
-    await createCertification(newName.trim());
+    await createCertification(newName.trim(), newAcquiredAt.trim() || undefined);
     setNewName("");
+    setNewAcquiredAt("");
     setPending(false);
   }
 
@@ -38,6 +40,12 @@ export default function CertificationsManager({ certifications }: Props) {
           className="flex-1 border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
           required
         />
+        <input
+          value={newAcquiredAt}
+          onChange={(e) => setNewAcquiredAt(e.target.value)}
+          placeholder="取得年月（例: 2023-04）"
+          className="w-44 border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
+        />
         <button
           type="submit"
           disabled={pending}
@@ -54,7 +62,12 @@ export default function CertificationsManager({ certifications }: Props) {
             key={cert.id}
             className="flex items-center justify-between p-3 border border-[var(--border)] rounded-lg"
           >
-            <span className="text-sm text-[var(--foreground)]">{cert.name}</span>
+            <div>
+              <span className="text-sm text-[var(--foreground)]">{cert.name}</span>
+              {cert.acquiredAt && (
+                <span className="ml-2 text-xs text-[var(--muted)]">{cert.acquiredAt}</span>
+              )}
+            </div>
             <button
               onClick={() => handleDelete(cert.id)}
               className="text-[var(--muted)] hover:text-red-500 transition-colors p-1"

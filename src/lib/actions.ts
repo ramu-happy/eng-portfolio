@@ -25,17 +25,19 @@ const SESSION_COOKIE = "admin_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
 
 export async function login(formData: FormData) {
+  const username = (formData.get("username") as string).trim();
   const password = (formData.get("password") as string).trim();
+  const adminUsername = process.env.ADMIN_USERNAME;
   const adminPassword = process.env.ADMIN_PASSWORD;
   const sessionSecret = process.env.ADMIN_SESSION_SECRET;
 
-  if (!adminPassword || !sessionSecret) {
-    throw new Error("ADMIN_PASSWORD または ADMIN_SESSION_SECRET が未設定です");
+  if (!adminUsername || !adminPassword || !sessionSecret) {
+    throw new Error("ADMIN_USERNAME / ADMIN_PASSWORD / ADMIN_SESSION_SECRET が未設定です");
   }
 
-  if (password !== adminPassword) {
-    // パスワード不一致はエラーを返す（throw で Client Component 側が受け取る）
-    throw new Error("パスワードが正しくありません");
+  // ユーザー名・パスワードどちらが違うかを明かさず同じメッセージにする（セキュリティ）
+  if (username !== adminUsername || password !== adminPassword) {
+    throw new Error("ユーザー名またはパスワードが正しくありません");
   }
 
   // セッションクッキーをセット
@@ -128,9 +130,11 @@ export async function deleteSkill(id: number) {
 // 資格
 // ──────────────────────────────────────────
 
-export async function createCertification(name: string) {
+export async function createCertification(name: string, acquiredAt?: string) {
   const count = await prisma.certification.count();
-  await prisma.certification.create({ data: { name, order: count } });
+  await prisma.certification.create({
+    data: { name, acquiredAt: acquiredAt || null, order: count },
+  });
   revalidatePath("/");
   revalidatePath("/admin/certifications");
 }

@@ -10,11 +10,11 @@
     "yearsExp": "年の経験"
   },
   "sections": {
-    "skills": "Skills",
-    "experience": "Experience",
-    "certifications": "Certifications",
-    "about": "About",
-    "products": "Products"
+    "skills": "スキル",
+    "experience": "職務経歴",
+    "certifications": "資格",
+    "about": "自己PR",
+    "products": "プロダクト"
   },
   "experience": {
     "present": "現在",
