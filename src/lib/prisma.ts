@@ -21,11 +21,14 @@ function createPostgresPoolConfig(connectionString: string): PoolConfig {
   // sslmode=require を URL に残したまま ssl config も渡すと pg が競合して
   // rejectUnauthorized: true（証明書検証あり）で動いてしまう。
   // URL から sslmode を除去し ssl オプションで一元管理することで競合を防ぐ。
-  const url = new URL(connectionString);
-  url.searchParams.delete("sslmode");
+  // new URL() はパスワードに特殊文字が含まれると失敗するため regex で除去する。
+  const cleanUrl = connectionString
+    .replace(/\?sslmode=[^&]*&/, "?") // sslmode が先頭パラメータで後続あり
+    .replace(/&sslmode=[^&]*/, "")    // sslmode が後続パラメータ
+    .replace(/\?sslmode=[^&]*/, "");  // sslmode のみのパラメータ
 
   return {
-    connectionString: url.toString(),
+    connectionString: cleanUrl,
     ssl: { rejectUnauthorized: false },
   };
 }
