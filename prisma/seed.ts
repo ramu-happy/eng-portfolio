@@ -22,22 +22,24 @@ if (!databaseUrl) {
 }
 
 function createPostgresPoolConfig(connectionString: string): PoolConfig {
-  const poolConfig: PoolConfig = {
-    connectionString,
-  };
-
-  if (
+  const needsSsl =
     connectionString.includes(".supabase.co") ||
     connectionString.includes(".supabase.com") ||
-    connectionString.includes("sslmode=require")
-  ) {
-    // アプリ本体と同じ接続条件に揃え、seed でも TLS 差分で落ちないようにする。
-    poolConfig.ssl = {
-      rejectUnauthorized: false,
-    };
+    connectionString.includes("sslmode=");
+
+  if (!needsSsl) {
+    return { connectionString };
   }
 
-  return poolConfig;
+  // sslmode=require を URL に残したまま ssl config も渡すと pg が競合して
+  // rejectUnauthorized: true で証明書検証を強制するため、URL から除去して一元管理。
+  const url = new URL(connectionString);
+  url.searchParams.delete("sslmode");
+
+  return {
+    connectionString: url.toString(),
+    ssl: { rejectUnauthorized: false },
+  };
 }
 
 const prisma = new PrismaClient({
