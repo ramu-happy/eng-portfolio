@@ -6,13 +6,26 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 
-// Prisma 7ではアダプターパターンでDB接続する
-// PrismaBetterSqlite3は { url } を受け取り内部でDB接続を管理する
-const adapter = new PrismaBetterSqlite3({
-  url: process.env.DATABASE_URL ?? "file:./prisma/dev.db",
-});
+const databaseUrl = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
+const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
+const provider = providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
+
+let adapter: PrismaBetterSqlite3 | PrismaPg;
+if (provider === "postgresql") {
+  adapter = new PrismaPg({
+    connectionString: databaseUrl,
+  });
+} else {
+  // Prisma 7ではアダプターパターンでDB接続する
+  // SQLiteをデフォルトにすることで、ローカルでのセットアップを最小化する
+  adapter = new PrismaBetterSqlite3({
+    url: databaseUrl,
+  });
+}
+
 const prisma = new PrismaClient({ adapter });
 
 async function main() {

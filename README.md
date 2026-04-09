@@ -11,7 +11,7 @@
 | 言語 | TypeScript |
 | スタイリング | Tailwind CSS v4 |
 | ORM | Prisma 7 |
-| データベース | SQLite (ローカル) / PostgreSQL (本番推奨) |
+| データベース | SQLite (ローカル開発) / PostgreSQL (本番: Supabase) |
 | デプロイ | Vercel |
 
 ---
@@ -66,6 +66,7 @@ npm install
 
 ```bash
 # .env
+DATABASE_PROVIDER="sqlite"
 DATABASE_URL="file:./prisma/dev.db"
 ```
 
@@ -123,9 +124,9 @@ vercel
 2. [vercel.com](https://vercel.com) でGitHubリポジトリを連携
 3. 以降、`main` ブランチへのpushで自動デプロイ
 
-### 本番用DBの設定（Supabase推奨）
+### 本番用DBの設定（Supabase）
 
-SQLiteはサーバーレス環境では使えないため、本番はPostgreSQLを使用します。
+このプロジェクトは、ローカル開発をSQLite、本番をPostgreSQLで運用します。
 
 #### Supabaseのセットアップ
 
@@ -134,7 +135,8 @@ SQLiteはサーバーレス環境では使えないため、本番はPostgreSQL�
 3. Vercelの環境変数に設定：
 
 ```
-DATABASE_URL=postgresql://postgres:password@db.xxxx.supabase.co:5432/postgres
+DATABASE_PROVIDER=postgresql
+DATABASE_URL=<Supabaseの POSTGRES_PRISMA_URL>
 ```
 
 #### 管理画面の認証設定
@@ -152,31 +154,18 @@ ADMIN_SESSION_SECRET=random-long-string
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-#### PostgreSQLアダプターに切り替える
+`POSTGRES_PRISMA_URL` が発行されている場合は、その値を `DATABASE_URL` に設定してください。
+
+#### 本番DBにスキーマを反映
 
 ```bash
-npm install @prisma/adapter-pg pg
-npm install @types/pg --save-dev
-```
-
-`src/lib/prisma.ts` のアダプター部分を変更：
-
-```ts
-import { PrismaPg } from "@prisma/adapter-pg";
-
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-```
-
-#### マイグレーションを本番DBに適用
-
-```bash
-npx prisma migrate deploy
+npm run db:push:prod
 ```
 
 #### 初期データを本番DBに投入
 
 ```bash
-DATABASE_URL="your-production-url" npm run seed
+DATABASE_PROVIDER=postgresql DATABASE_URL="your-production-url" npm run seed
 ```
 
 ---
