@@ -158,9 +158,13 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 #### 本番DBにスキーマを反映
 
+Vercel の `npm run build` の過程で、`DATABASE_PROVIDER=postgresql`（または `DATABASE_URL` が `postgres` 始まり）のとき **自動で `prisma db push`** が走ります（ビルド時の SSG が DB を読むため）。手元から一度だけ適用したい場合は次でも可です。
+
 ```bash
 npm run db:push:prod
 ```
+
+外部のマイグレーションだけにしたい場合は Vercel の環境変数に `SKIP_PRISMA_DB_SYNC=1` を置き、あらかじめテーブルを用意してください。
 
 #### 初期データを本番DBに投入
 
@@ -178,7 +182,8 @@ npm run build        # 本番ビルド
 npm run start        # ビルド済みアプリをローカルで起動
 
 npm run seed         # 初期データを投入（上書きリセット）
-npm run db:migrate   # DBマイグレーション
+npm run db:migrate   # DBマイグレーション（SQLite ローカル用）
+npm run db:push:prod # Postgres スキーマを手元から反映
 npm run db:studio    # Prisma Studio（GUI でDB内容を確認）
 ```
 
