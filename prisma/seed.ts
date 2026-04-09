@@ -7,6 +7,7 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool, type PoolConfig } from "pg";
 import "dotenv/config";
 
 const databaseUrl =
@@ -19,11 +20,28 @@ const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
 const provider =
   providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
 
+function createPostgresPoolConfig(connectionString: string): PoolConfig {
+  const poolConfig: PoolConfig = {
+    connectionString,
+  };
+
+  if (
+    connectionString.includes(".supabase.co") ||
+    connectionString.includes(".supabase.com") ||
+    connectionString.includes("sslmode=require")
+  ) {
+    // アプリ本体と同じ接続条件に揃え、seed でも TLS 差分で落ちないようにする。
+    poolConfig.ssl = {
+      rejectUnauthorized: false,
+    };
+  }
+
+  return poolConfig;
+}
+
 let adapter: PrismaBetterSqlite3 | PrismaPg;
 if (provider === "postgresql") {
-  adapter = new PrismaPg({
-    connectionString: databaseUrl,
-  });
+  adapter = new PrismaPg(new Pool(createPostgresPoolConfig(databaseUrl)));
 } else {
   // Prisma 7ではアダプターパターンでDB接続する
   // SQLiteをデフォルトにすることで、ローカルでのセットアップを最小化する
