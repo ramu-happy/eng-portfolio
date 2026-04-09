@@ -139,6 +139,8 @@ DATABASE_PROVIDER=postgresql
 DATABASE_URL=<Supabaseの POSTGRES_PRISMA_URL>
 ```
 
+`DATABASE_URL` を使わず、Supabase 連携で自動作成された `POSTGRES_PRISMA_URL` だけでも動作します。
+
 #### 管理画面の認証設定
 
 Vercelの環境変数に以下を追加：
@@ -154,7 +156,7 @@ ADMIN_SESSION_SECRET=random-long-string
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-`POSTGRES_PRISMA_URL` が発行されている場合は、その値を `DATABASE_URL` に設定してください。
+`DATABASE_URL` が未設定でも、`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` / `POSTGRES_URL` を自動参照します。
 
 #### 本番DBにスキーマを反映
 

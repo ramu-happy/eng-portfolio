@@ -8,7 +8,12 @@ if (process.env.SKIP_PRISMA_DB_SYNC === "1") {
   process.exit(0);
 }
 
-const databaseUrl = process.env.DATABASE_URL ?? "";
+const databaseUrl =
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_PRISMA_URL ??
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.POSTGRES_URL ??
+  "";
 const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
 const provider =
   providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
@@ -20,7 +25,7 @@ if (provider !== "postgresql") {
 
 if (!databaseUrl) {
   console.error(
-    "[prisma] DATABASE_URL is required for PostgreSQL db sync (set POSTGRES_PRISMA_URL in Vercel)",
+    "[prisma] DB URL is required for PostgreSQL db sync (set DATABASE_URL or POSTGRES_PRISMA_URL in Vercel)",
   );
   process.exit(1);
 }

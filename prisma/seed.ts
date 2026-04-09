@@ -9,9 +9,15 @@ import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 
-const databaseUrl = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
+const databaseUrl =
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_PRISMA_URL ??
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.POSTGRES_URL ??
+  "file:./prisma/dev.db";
 const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
-const provider = providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
+const provider =
+  providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
 
 let adapter: PrismaBetterSqlite3 | PrismaPg;
 if (provider === "postgresql") {

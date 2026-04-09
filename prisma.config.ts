@@ -3,12 +3,19 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+const datasourceUrl =
+  process.env["DATABASE_URL"] ??
+  process.env["POSTGRES_PRISMA_URL"] ??
+  process.env["POSTGRES_URL_NON_POOLING"] ??
+  process.env["POSTGRES_URL"] ??
+  (process.env["DATABASE_PROVIDER"] === "sqlite" ? "file:./prisma/dev.db" : undefined);
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: datasourceUrl,
   },
 });
