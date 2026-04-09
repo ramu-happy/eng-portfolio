@@ -44,10 +44,6 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# SQLite database file (local dev only)
-*.db
-*.db-journal
-
 # アップロードされた画像（ローカル開発用、本番はストレージサービスに移行）
 /public/uploads/*
 !/public/uploads/.gitkeep

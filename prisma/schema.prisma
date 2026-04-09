@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model Profile {
@@ -80,7 +80,7 @@ model Product {
   titleEn       String? // 英語版
   description   String
   descriptionEn String? // 英語版
-  techStack     String  // JSON配列（SQLiteは配列型非対応のため文字列で保持）
+  techStack     String  // JSON配列を文字列として保持
   githubUrl     String?
   demoUrl       String?
   thumbnailPath String? // /uploads/xxx.jpg 形式で保持

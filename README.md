@@ -11,7 +11,7 @@
 | 言語 | TypeScript |
 | スタイリング | Tailwind CSS v4 |
 | ORM | Prisma 7 |
-| データベース | SQLite (ローカル開発) / PostgreSQL (本番: Supabase) |
+| データベース | PostgreSQL (ローカル: Docker / 本番: Supabase) |
 | デプロイ | Vercel |
 
 ---
@@ -22,8 +22,8 @@
 eng-portfolio/
 ├── prisma/
 │   ├── schema.prisma      # DBスキーマ定義
-│   ├── seed.ts            # 初期データ投入スクリプト
-│   └── dev.db             # SQLiteファイル（ローカル用・gitignore推奨）
+│   ├── migrations/        # PostgreSQL 向け migration
+│   └── seed.ts            # 初期データ投入スクリプト
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx       # ポートフォリオ本体（メインページ）
@@ -59,30 +59,48 @@ cd eng-portfolio
 npm install
 ```
 
-### 3. 環境変数を設定
+### 3. ローカル PostgreSQL を起動
 
-`.env` ファイルはすでに含まれています（SQLite用）。
+```bash
+npm run db:up
+```
+
+### 4. 環境変数を確認
+
+`.env` ファイルは Docker で起動したローカル PostgreSQL を向いています。
 内容を確認・変更する場合：
 
 ```bash
 # .env
-DATABASE_PROVIDER="sqlite"
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/eng_portfolio"
+DIRECT_URL="postgresql://postgres:postgres@localhost:5432/eng_portfolio"
 ```
 
-### 4. データベースのマイグレーション
+### 5. Prisma Client を生成
+
+```bash
+npm run postinstall
+```
+
+### 6. 既存 migration を適用
+
+```bash
+npm run db:deploy
+```
+
+新しい migration を作る開発作業では次を使います。
 
 ```bash
 npm run db:migrate
 ```
 
-### 5. 初期データを投入
+### 7. 初期データを投入
 
 ```bash
 npm run seed
 ```
 
-### 6. 開発サーバーを起動
+### 8. 開発サーバーを起動
 
 ```bash
 npm run dev
@@ -126,7 +144,7 @@ vercel
 
 ### 本番用DBの設定（Supabase）
 
-このプロジェクトは、ローカル開発をSQLite、本番をPostgreSQLで運用します。
+このプロジェクトは、ローカル開発・本番ともに PostgreSQL で運用します。
 
 #### Supabaseのセットアップ
 
@@ -134,12 +152,12 @@ vercel
 2. Settings → Database → Connection String (URI) をコピー
 3. Vercelの環境変数に設定：
 
-```
-DATABASE_PROVIDER=postgresql
-DATABASE_URL=<Supabaseの POSTGRES_PRISMA_URL>
+```bash
+DATABASE_URL=<Supabase の pooled URL>
+DIRECT_URL=<Supabase の non-pooled URL>
 ```
 
-`DATABASE_URL` を使わず、Supabase 連携で自動作成された `POSTGRES_PRISMA_URL` だけでも動作します。
+Vercel と Supabase の自動連携を使う場合は、`POSTGRES_PRISMA_URL` と `POSTGRES_URL_NON_POOLING` が自動投入されるため、`DATABASE_URL` / `DIRECT_URL` を明示しなくても動作します。
 
 #### 管理画面の認証設定
 
@@ -156,15 +174,15 @@ ADMIN_SESSION_SECRET=random-long-string
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-`DATABASE_URL` が未設定でも、`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` / `POSTGRES_URL` を自動参照します。  
+`DATABASE_URL` / `DIRECT_URL` が未設定でも、`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` / `POSTGRES_URL` を自動参照します。  
 なお、ビルド時の `db push` は `POSTGRES_URL_NON_POOLING` を優先して使用します（Supabase pooler 詰まり回避）。
 
 #### 本番DBにスキーマを反映
 
-Vercel の `npm run build` の過程で、`DATABASE_PROVIDER=postgresql`（または `DATABASE_URL` が `postgres` 始まり）のとき **自動で `prisma db push`** が走ります（ビルド時の SSG が DB を読むため）。手元から一度だけ適用したい場合は次でも可です。
+Vercel の `npm run build` の過程では **自動で `prisma db push`** が走ります（ビルド時の SSG が DB を読むため）。ローカルの `npm run build` では自動同期しません。手元から一度だけ反映したい場合は次でも可です。
 
 ```bash
-npm run db:push:prod
+DIRECT_URL="your-production-url" npm run db:push:prod
 ```
 
 外部のマイグレーションだけにしたい場合は Vercel の環境変数に `SKIP_PRISMA_DB_SYNC=1` を置き、あらかじめテーブルを用意してください。
@@ -172,7 +190,7 @@ npm run db:push:prod
 #### 初期データを本番DBに投入
 
 ```bash
-DATABASE_PROVIDER=postgresql DATABASE_URL="your-production-url" npm run seed
+DATABASE_URL="your-production-url" npm run seed
 ```
 
 ---
@@ -184,9 +202,13 @@ npm run dev          # 開発サーバー起動
 npm run build        # 本番ビルド
 npm run start        # ビルド済みアプリをローカルで起動
 
+npm run db:up        # Docker の PostgreSQL を起動
+npm run db:down      # Docker の PostgreSQL を停止
+npm run db:deploy    # 既存 migration を適用
 npm run seed         # 初期データを投入（上書きリセット）
-npm run db:migrate   # DBマイグレーション（SQLite ローカル用）
-npm run db:push:prod # Postgres スキーマを手元から反映
+npm run db:migrate   # migration を作成しつつ DB に反映
+npm run db:push      # schema.prisma を DB に反映
+npm run db:push:prod # 本番 Postgres スキーマを手元から反映
 npm run db:studio    # Prisma Studio（GUI でDB内容を確認）
 ```
 

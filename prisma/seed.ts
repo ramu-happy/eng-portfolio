@@ -5,20 +5,21 @@
  * ※ このファイルはサンプルデータです。実際のデータは管理画面から入力してください。
  */
 import { PrismaClient } from "@prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool, type PoolConfig } from "pg";
 import "dotenv/config";
 
 const databaseUrl =
   process.env.DATABASE_URL ??
+  process.env.DIRECT_URL ??
   process.env.POSTGRES_PRISMA_URL ??
   process.env.POSTGRES_URL_NON_POOLING ??
   process.env.POSTGRES_URL ??
-  "file:./prisma/dev.db";
-const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
-const provider =
-  providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
+  "";
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is required");
+}
 
 function createPostgresPoolConfig(connectionString: string): PoolConfig {
   const poolConfig: PoolConfig = {
@@ -39,18 +40,9 @@ function createPostgresPoolConfig(connectionString: string): PoolConfig {
   return poolConfig;
 }
 
-let adapter: PrismaBetterSqlite3 | PrismaPg;
-if (provider === "postgresql") {
-  adapter = new PrismaPg(new Pool(createPostgresPoolConfig(databaseUrl)));
-} else {
-  // Prisma 7ではアダプターパターンでDB接続する
-  // SQLiteをデフォルトにすることで、ローカルでのセットアップを最小化する
-  adapter = new PrismaBetterSqlite3({
-    url: databaseUrl,
-  });
-}
-
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient({
+  adapter: new PrismaPg(new Pool(createPostgresPoolConfig(databaseUrl))),
+});
 
 async function main() {
   // 既存データをリセット（再実行可能にするため）
@@ -234,8 +226,8 @@ async function main() {
     {
       title: "Engineer Portfolio",
       description:
-        "このポートフォリオサイト。Next.js 16 App Router + Prisma + SQLite で構築。管理画面からコンテンツをCRUD操作できる。",
-      techStack: JSON.stringify(["Next.js", "TypeScript", "Prisma", "SQLite", "Tailwind CSS"]),
+        "このポートフォリオサイト。Next.js 16 App Router + Prisma + PostgreSQL で構築。管理画面からコンテンツをCRUD操作できる。",
+      techStack: JSON.stringify(["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Tailwind CSS"]),
       githubUrl: null,
       demoUrl: null,
       thumbnailPath: null,

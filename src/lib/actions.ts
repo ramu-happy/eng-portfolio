@@ -191,7 +191,7 @@ export async function createProject(data: {
   await prisma.project.create({
     data: {
       ...data,
-      // 配列はJSON文字列としてSQLiteに保存（Prismaでは配列型が非対応）
+      // 配列は DB カラムをシンプルに保つため JSON 文字列として保存する。
       techStack: JSON.stringify(data.techStack),
       tasks: JSON.stringify(data.tasks),
       tasksEn: data.tasksEn?.length ? JSON.stringify(data.tasksEn) : null,

@@ -1,5 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool, type PoolConfig } from "pg";
 
@@ -32,27 +31,18 @@ function createPostgresPoolConfig(connectionString: string): PoolConfig {
 function createPrismaClient(): PrismaClient {
   const databaseUrl =
     process.env.DATABASE_URL ??
+    process.env.DIRECT_URL ??
     process.env.POSTGRES_PRISMA_URL ??
     process.env.POSTGRES_URL_NON_POOLING ??
     process.env.POSTGRES_URL ??
-    "file:./prisma/dev.db";
-  const providerFromEnv = (process.env.DATABASE_PROVIDER ?? "").toLowerCase();
-  const provider =
-    providerFromEnv || (databaseUrl.startsWith("postgres") ? "postgresql" : "sqlite");
+    "";
 
-  let adapter: PrismaBetterSqlite3 | PrismaPg;
-  if (provider === "postgresql") {
-    adapter = new PrismaPg(new Pool(createPostgresPoolConfig(databaseUrl)));
-  } else {
-    // Prisma 7ではスキーマファイルへのurl記述が廃止され、アダプターパターンに移行
-    // SQLite運用時はローカルファイルを使い、開発体験をシンプルに保つ
-    adapter = new PrismaBetterSqlite3({
-      url: databaseUrl,
-    });
+  if (!databaseUrl) {
+    throw new Error("DATABASE_URL is required");
   }
 
   return new PrismaClient({
-    adapter,
+    adapter: new PrismaPg(new Pool(createPostgresPoolConfig(databaseUrl))),
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 }
