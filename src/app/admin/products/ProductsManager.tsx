@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useTransition } from "react";
 import { createProduct, deleteProduct } from "@/lib/actions";
-import { Trash2, Plus } from "lucide-react";
+import { Trash2, Plus, Loader2 } from "lucide-react";
 import type { Product } from "@prisma/client";
 import Image from "next/image";
 
@@ -130,10 +130,13 @@ function AddProductForm() {
 // プロダクト1件の行表示
 function ProductRow({ product }: { product: Product }) {
   const techStack: string[] = JSON.parse(product.techStack);
+  const [isPending, startTransition] = useTransition();
 
-  async function handleDelete() {
+  function handleDelete() {
     if (!confirm(`「${product.title}」を削除しますか？`)) return;
-    await deleteProduct(product.id);
+    startTransition(async () => {
+      await deleteProduct(product.id);
+    });
   }
 
   return (
@@ -160,10 +163,11 @@ function ProductRow({ product }: { product: Product }) {
 
       <button
         onClick={handleDelete}
-        className="text-[var(--muted)] hover:text-red-500 transition-colors p-1 flex-shrink-0"
+        disabled={isPending}
+        className="text-[var(--muted)] hover:text-red-500 transition-colors p-1 flex-shrink-0 disabled:opacity-50"
         title="削除"
       >
-        <Trash2 size={14} />
+        {isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
       </button>
     </div>
   );
