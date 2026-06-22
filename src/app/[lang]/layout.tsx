@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALES, isValidLocale } from '@/lib/i18n';
 import { getDictionary } from './dictionaries';
-import { prisma } from '@/lib/prisma';
+import { getProfile } from '@/lib/queries';
 import Navbar from '@/components/Navbar';
 import { pick } from '@/lib/locale-utils';
 
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 // メタデータをDBのプロフィール情報から動的生成
 // なぜgenerateMetadataを使うか：nickname・titleはDBで管理するため静的に書けない
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await prisma.profile.findFirst();
+  const profile = await getProfile();
   if (!profile) return { title: 'Engineer Portfolio' };
   return {
     title: `${profile.nickname} | ${profile.title}`,
@@ -37,7 +37,7 @@ export default async function LangLayout({
 
   const [dict, profile] = await Promise.all([
     getDictionary(lang),
-    prisma.profile.findFirst(),
+    getProfile(),
   ]);
 
   return (

@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getProfile } from '@/lib/queries';
 import { isValidLocale } from '@/lib/i18n';
 import { getDictionary } from './dictionaries';
 import Hero from '@/components/Hero';
@@ -25,7 +26,7 @@ export default async function Page({
   const [dict, profile, categories, experiences, certifications, products] =
     await Promise.all([
       getDictionary(lang),
-      prisma.profile.findFirst(),
+      getProfile(),
       prisma.skillCategory.findMany({
         orderBy: { order: 'asc' },
         include: { skills: { orderBy: { order: 'asc' } } },

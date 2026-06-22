@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   createWorkExperience,
   deleteWorkExperience,
   createProject,
   deleteProject,
 } from "@/lib/actions";
-import { Trash2, Plus, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, Plus, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import type { Project, WorkExperience } from "@prisma/client";
 
 type ExperienceWithProjects = WorkExperience & { projects: Project[] };
@@ -184,19 +184,24 @@ function AddProjectForm({ workExperienceId }: { workExperienceId: number }) {
 
 function ExperienceCard({ experience }: { experience: ExperienceWithProjects }) {
   const [open, setOpen] = useState(true);
+  const [isPending, startTransition] = useTransition();
 
-  async function handleDelete() {
+  function handleDelete() {
     if (!confirm("この職務経歴とすべてのプロジェクトを削除しますか？")) return;
-    await deleteWorkExperience(experience.id);
+    startTransition(async () => {
+      await deleteWorkExperience(experience.id);
+    });
   }
 
-  async function handleDeleteProject(id: number, title: string) {
+  function handleDeleteProject(id: number, title: string) {
     if (!confirm(`「${title}」を削除しますか？`)) return;
-    await deleteProject(id);
+    startTransition(async () => {
+      await deleteProject(id);
+    });
   }
 
   return (
-    <div className="border border-[var(--border)] rounded-xl overflow-hidden">
+    <div className={`border border-[var(--border)] rounded-xl overflow-hidden transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
       <div className="flex items-center justify-between px-4 py-3 bg-[var(--surface)]">
         <button
           onClick={() => setOpen(!open)}
@@ -212,9 +217,10 @@ function ExperienceCard({ experience }: { experience: ExperienceWithProjects }) 
         </button>
         <button
           onClick={handleDelete}
-          className="text-[var(--muted)] hover:text-red-500 transition-colors p-1"
+          disabled={isPending}
+          className="text-[var(--muted)] hover:text-red-500 transition-colors p-1 disabled:opacity-50"
         >
-          <Trash2 size={14} />
+          {isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
         </button>
       </div>
 
@@ -244,7 +250,8 @@ function ExperienceCard({ experience }: { experience: ExperienceWithProjects }) 
               </div>
               <button
                 onClick={() => handleDeleteProject(proj.id, proj.title)}
-                className="text-[var(--muted)] hover:text-red-500 transition-colors p-1 ml-2 shrink-0"
+                disabled={isPending}
+                className="text-[var(--muted)] hover:text-red-500 transition-colors p-1 ml-2 shrink-0 disabled:opacity-50"
               >
                 <Trash2 size={12} />
               </button>

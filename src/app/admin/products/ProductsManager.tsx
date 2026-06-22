@@ -128,8 +128,16 @@ function AddProductForm() {
 }
 
 // プロダクト1件の行表示
+function parseJsonArray(json: string): string[] {
+  try {
+    return JSON.parse(json) as string[];
+  } catch {
+    return [];
+  }
+}
+
 function ProductRow({ product }: { product: Product }) {
-  const techStack: string[] = JSON.parse(product.techStack);
+  const techStack = parseJsonArray(product.techStack);
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {

@@ -10,9 +10,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { LOCALES, DEFAULT_LOCALE } from '@/lib/i18n';
+import { SESSION_COOKIE } from '@/lib/auth-config';
 
 const LOGIN_PATH = '/admin/login';
-const SESSION_COOKIE = 'admin_session';
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
