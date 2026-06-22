@@ -46,7 +46,7 @@ export default function SkillsSection({ categories, dict, lang }: Props) {
                   className="flex items-center justify-between py-2 border-b border-[var(--border)]"
                 >
                   <span className="text-sm text-[var(--foreground)]">
-                    {skill.name}
+                    {pick(skill.name, skill.nameEn, lang)}
                   </span>
                   <SkillLevel level={skill.level} />
                 </div>

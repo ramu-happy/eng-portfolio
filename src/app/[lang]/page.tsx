@@ -41,12 +41,7 @@ export default async function Page({
   if (!profile) {
     return (
       <main className="flex items-center justify-center min-h-screen">
-        <p className="text-[var(--muted)]">
-          シードデータを投入してください：{' '}
-          <code className="bg-[var(--surface)] px-2 py-1 rounded">
-            npx tsx prisma/seed.ts
-          </code>
-        </p>
+        <p className="text-[var(--muted)]">{dict.noData}</p>
       </main>
     );
   }
@@ -59,7 +54,7 @@ export default async function Page({
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
       <ExperienceSection experiences={experiences} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
-      <CertificationsSection certifications={certifications} dict={dict} />
+      <CertificationsSection certifications={certifications} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />
       <SelfPRSection profile={profile} dict={dict} lang={lang} />
       <div className="max-w-3xl mx-auto border-t border-[var(--border)]" />

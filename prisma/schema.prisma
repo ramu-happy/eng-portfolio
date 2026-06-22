@@ -7,14 +7,16 @@ datasource db {
 }
 
 model Profile {
-  id         Int     @id @default(autoincrement())
-  nickname   String
-  title      String
-  summary    String
-  summaryEn  String? // 英語版（未入力時は summary にフォールバック）
-  selfPr     String
-  selfPrEn   String? // 英語版（未入力時は selfPr にフォールバック）
-  yearsExp   Int
+  id          Int     @id @default(autoincrement())
+  nickname    String
+  nicknameEn  String? // 英語版（未入力時は nickname にフォールバック）
+  title       String
+  titleEn     String? // 英語版（未入力時は title にフォールバック）
+  summary     String
+  summaryEn   String? // 英語版（未入力時は summary にフォールバック）
+  selfPr      String
+  selfPrEn    String? // 英語版（未入力時は selfPr にフォールバック）
+  yearsExp    Int
 }
 
 model SkillCategory {
@@ -28,6 +30,7 @@ model SkillCategory {
 model Skill {
   id         Int           @id @default(autoincrement())
   name       String
+  nameEn     String?       // 英語版（未入力時は name にフォールバック）
   level      Int           @default(3)
   categoryId Int
   category   SkillCategory @relation(fields: [categoryId], references: [id])
@@ -37,6 +40,7 @@ model Skill {
 model Certification {
   id          Int     @id @default(autoincrement())
   name        String
+  nameEn      String? // 英語版（未入力時は name にフォールバック）
   acquiredAt  String? // 取得年月（例: "2023-04"）
   order       Int     @default(0)
 }

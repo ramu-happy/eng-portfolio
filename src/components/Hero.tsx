@@ -12,11 +12,11 @@ export default function Hero({ profile, dict, lang }: Props) {
   return (
     <section className="pt-24 pb-16 px-6 max-w-3xl mx-auto">
       <p className="text-sm font-mono text-[var(--muted)] mb-3 tracking-widest uppercase">
-        {profile.nickname}
+        {pick(profile.nickname, profile.nicknameEn, lang)}
       </p>
 
       <h1 className="text-4xl font-bold text-[var(--foreground)] mb-4 leading-tight">
-        {profile.title}
+        {pick(profile.title, profile.titleEn, lang)}
       </h1>
 
       <div className="inline-flex items-center gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-full px-4 py-1.5 mb-8">

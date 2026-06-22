@@ -7,6 +7,7 @@ import { LOCALES, isValidLocale } from '@/lib/i18n';
 import { getDictionary } from './dictionaries';
 import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
+import { pick } from '@/lib/locale-utils';
 
 // ビルド時に全ロケールの静的パラメータを生成
 export function generateStaticParams() {
@@ -41,7 +42,7 @@ export default async function LangLayout({
 
   return (
     <>
-      <Navbar lang={lang} dict={dict} nickname={profile?.nickname ?? ''} />
+      <Navbar lang={lang} dict={dict} nickname={pick(profile?.nickname ?? '', profile?.nicknameEn, lang)} />
       {children}
       <footer className="py-8 px-6 border-t border-[var(--border)] mt-16">
         <p className="text-center text-xs text-[var(--muted)]">

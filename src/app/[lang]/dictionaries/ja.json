@@ -4,7 +4,8 @@
     "experience": "職務経歴",
     "certifications": "資格",
     "about": "自己PR",
-    "products": "プロダクト"
+    "products": "プロダクト",
+    "langSelect": "言語を選択"
   },
   "hero": {
     "yearsExp": "年の経験"
@@ -31,5 +32,6 @@
   },
   "footer": {
     "builtWith": "Built with Next.js + Prisma"
-  }
+  },
+  "noData": "データがありません。管理画面からコンテンツを追加してください。"
 }

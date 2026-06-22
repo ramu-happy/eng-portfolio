@@ -4,7 +4,8 @@
     "experience": "工作经历",
     "certifications": "证书",
     "about": "关于我",
-    "products": "项目"
+    "products": "项目",
+    "langSelect": "选择语言"
   },
   "hero": {
     "yearsExp": "年经验"
@@ -31,5 +32,6 @@
   },
   "footer": {
     "builtWith": "Built with Next.js + Prisma"
-  }
+  },
+  "noData": "暂无内容，请从管理面板添加内容。"
 }

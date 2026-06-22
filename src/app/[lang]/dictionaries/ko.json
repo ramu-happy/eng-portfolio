@@ -4,7 +4,8 @@
     "experience": "경력",
     "certifications": "자격증",
     "about": "소개",
-    "products": "프로젝트"
+    "products": "프로젝트",
+    "langSelect": "언어 선택"
   },
   "hero": {
     "yearsExp": "년 경력"
@@ -31,5 +32,6 @@
   },
   "footer": {
     "builtWith": "Built with Next.js + Prisma"
-  }
+  },
+  "noData": "콘텐츠가 없습니다. 관리 패널에서 추가해주세요."
 }

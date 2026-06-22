@@ -64,7 +64,7 @@ export default function Navbar({ lang, dict, nickname }: Props) {
           </div>
 
           {/* 言語切替 */}
-          <LangSwitcher currentLang={lang} />
+          <LangSwitcher currentLang={lang} ariaLabel={dict.nav.langSelect} />
 
           {/* 管理画面への導線 */}
           <Link

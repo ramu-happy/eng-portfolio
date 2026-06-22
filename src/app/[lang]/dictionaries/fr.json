@@ -4,7 +4,8 @@
     "experience": "Expérience",
     "certifications": "Certifications",
     "about": "À propos",
-    "products": "Projets"
+    "products": "Projets",
+    "langSelect": "Choisir la langue"
   },
   "hero": {
     "yearsExp": "ans d'expérience"
@@ -31,5 +32,6 @@
   },
   "footer": {
     "builtWith": "Built with Next.js + Prisma"
-  }
+  },
+  "noData": "Aucun contenu. Ajoutez du contenu depuis le panneau d'administration."
 }
