@@ -130,11 +130,31 @@ export async function deleteSkill(id: number) {
 // 資格
 // ──────────────────────────────────────────
 
-export async function createCertification(name: string, acquiredAt?: string) {
+export async function createCertification(name: string, acquiredAt?: string, nameEn?: string) {
   const count = await prisma.certification.count();
   await prisma.certification.create({
-    data: { name, acquiredAt: acquiredAt || null, order: count },
+    data: { name, nameEn: nameEn || null, acquiredAt: acquiredAt || null, order: count },
   });
+  revalidatePath("/");
+  revalidatePath("/admin/certifications");
+}
+
+export async function updateCertification(
+  id: number,
+  data: { name: string; nameEn?: string; acquiredAt?: string }
+) {
+  await prisma.certification.update({
+    where: { id },
+    data: { name: data.name, nameEn: data.nameEn || null, acquiredAt: data.acquiredAt || null },
+  });
+  revalidatePath("/");
+  revalidatePath("/admin/certifications");
+}
+
+export async function reorderCertifications(ids: number[]) {
+  await Promise.all(
+    ids.map((id, index) => prisma.certification.update({ where: { id }, data: { order: index } }))
+  );
   revalidatePath("/");
   revalidatePath("/admin/certifications");
 }
