@@ -3,6 +3,18 @@
 エンジニアとしてのスキル・職務経歴・実績を一目で伝えるポートフォリオサイト。
 コンテンツはデータベースで管理し、管理画面から追加・編集・削除が可能。
 
+## 開発フロー
+
+このアプリは**Vercelにデプロイして動作確認する**スタイルで開発する。ローカルのDockerが不要になり、設定も最小限で済む。
+
+```
+コード変更 → git push → Vercel自動ビルド → 本番URLで確認
+```
+
+ローカル開発環境（Docker + ローカルDB）は不要。管理画面での編集もVercelのURLで行う。
+
+---
+
 ## 技術スタック
 
 | 領域 | 技術 |
@@ -149,21 +161,25 @@ vercel
 #### Supabaseのセットアップ
 
 1. [supabase.com](https://supabase.com) でプロジェクト作成（無料枠あり）
-2. Settings → Database → Connection String (URI) をコピー
-3. Vercelの環境変数に設定：
+2. プロジェクトページ上部「Connect」ボタン → 以下の2つのURLをコピー
+   - **Direct connection**（port 5432）→ `POSTGRES_URL_NON_POOLING`
+   - **Transaction pooler**（port 6543）→ `POSTGRES_PRISMA_URL` と `POSTGRES_URL`（同じURL + `?pgbouncer=true` を末尾に付加）
+3. VercelのEnvironment Variablesに設定（sensitiveで登録推奨）
 
-```bash
-DATABASE_URL=<Supabase の pooled URL>
-DIRECT_URL=<Supabase の non-pooled URL>
+> **重要**: Supabaseのパスワードは**英数字のみ**を使用すること。`@` `#` `%` などの特殊文字を含むとURLのパースに失敗してビルドエラーになる。
+
 ```
-
-Vercel と Supabase の自動連携を使う場合は、`POSTGRES_PRISMA_URL` と `POSTGRES_URL_NON_POOLING` が自動投入されるため、`DATABASE_URL` / `DIRECT_URL` を明示しなくても動作します。
+POSTGRES_PRISMA_URL=postgresql://postgres.xxxx:[パスワード]@aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+POSTGRES_URL=postgresql://postgres.xxxx:[パスワード]@aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+POSTGRES_URL_NON_POOLING=postgresql://postgres:[パスワード]@db.xxxx.supabase.co:5432/postgres
+```
 
 #### 管理画面の認証設定
 
 Vercelの環境変数に以下を追加：
 
 ```
+ADMIN_USERNAME=your-username
 ADMIN_PASSWORD=your-password
 ADMIN_SESSION_SECRET=random-long-string
 ```
@@ -174,8 +190,7 @@ ADMIN_SESSION_SECRET=random-long-string
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-`DATABASE_URL` / `DIRECT_URL` が未設定でも、`POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` / `POSTGRES_URL` を自動参照します。  
-なお、ビルド時の `db push` は `POSTGRES_URL_NON_POOLING` を優先して使用します（Supabase pooler 詰まり回避）。
+ビルド時の `db push` は `POSTGRES_URL_NON_POOLING` を優先して使用します（Supabase Transaction pooler 経由だとスキーマ変更が詰まるため）。
 
 #### 本番DBにスキーマを反映
 
